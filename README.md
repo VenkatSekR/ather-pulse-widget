@@ -30,7 +30,6 @@ ather-pulse-widget/
 │   └── fleet-catalog.json      # Shared models, modes & colorway catalog
 ├── assets/                     # 7 transparent studio PNG renders
 ├── index.html                  # Interactive iPhone/Android preview studio
-├── FORUM_POST.md               # Ready-to-post community forum draft
 ├── .gitignore
 └── LICENSE                     # MIT
 ```
