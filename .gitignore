@@ -1,0 +1,15 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local secrets (never commit tokens or private bridge configs)
+.env
+.env.*
+*.local.json
+secrets.*
+
+# Recordings / temp GIF exports (keep final demo in docs/ if desired)
+*.mov
+*.tmp

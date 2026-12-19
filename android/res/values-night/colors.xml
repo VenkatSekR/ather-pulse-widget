@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ather_widget_bg">#15161A</color>
+    <color name="ather_text_primary">#F5F5F7</color>
+    <color name="ather_text_muted">#9EEBEBF5</color>
+</resources>

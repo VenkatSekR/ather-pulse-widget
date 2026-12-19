@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-19",
+  "note": "Shared Ather Energy vehicle catalog for both iOS (Scriptable/WidgetKit) and Android (Jetpack Glance/AppWidget). All telemetry in widget demos is read-only sample data.",
+  "models": {
+    "450x": {
+      "name": "Ather 450X",
+      "shortName": "450X",
+      "generation": "3.7 kWh · Gen 3.1+",
+      "defaultMode": "Warp",
+      "defaultColor": "cosmic-black",
+      "chargeRateMinPerPct": 1.65,
+      "modes": { "SmartEco": 110, "Eco": 105, "Ride": 90, "Sport": 85, "Warp": 75 },
+      "colors": [
+        { "id": "cosmic-black", "name": "Cosmic Black", "exactAsset": "cosmic-black", "fallbackAsset": "cosmic-black", "dot": "#5c606a" },
+        { "id": "true-red", "name": "True Red", "exactAsset": "true-red", "fallbackAsset": "true-red", "dot": "#d9342c" },
+        { "id": "still-white", "name": "Still White", "exactAsset": "still-white", "fallbackAsset": "still-white", "dot": "#e6e9ef" },
+        { "id": "space-grey", "name": "Space Grey", "exactAsset": null, "fallbackAsset": "cosmic-black", "dot": "#767b86" },
+        { "id": "lunar-grey", "name": "Lunar Grey", "exactAsset": null, "fallbackAsset": "still-white", "dot": "#b2b6be" },
+        { "id": "stealth-blue", "name": "Stealth Blue", "exactAsset": null, "fallbackAsset": "cosmic-black", "dot": "#49698f" },
+        { "id": "hyper-sand", "name": "Hyper Sand", "exactAsset": null, "fallbackAsset": "cosmic-black", "dot": "#bfa68a" },
+        { "id": "salt-green", "name": "Salt Green (Legacy)", "exactAsset": "salt-green", "fallbackAsset": "salt-green", "dot": "#9ec9ad" }
+      ]
+    },
+    "450x-overtones": {
+      "name": "450X Overtones",
+      "shortName": "450X",
+      "generation": "Overtones · 2025–26",
+      "defaultMode": "Warp",
+      "defaultColor": "overtones-space-grey",
+      "chargeRateMinPerPct": 1.35,
+      "modes": { "SmartEco": 110, "Eco": 105, "Ride": 90, "Sport": 85, "Warp": 75 },
+      "colors": [
+        { "id": "overtones-space-grey", "name": "Space Grey · Maroon", "exactAsset": null, "fallbackAsset": "cosmic-black", "dot": "#b83b54" },
+        { "id": "overtones-lunar-grey", "name": "Lunar Grey · Yellow", "exactAsset": null, "fallbackAsset": "still-white", "dot": "#f7c927" },
+        { "id": "overtones-still-white", "name": "Still White · Neon", "exactAsset": "still-white", "fallbackAsset": "still-white", "dot": "#9be82a" }
+      ]
+    },
+    "450s": {
+      "name": "Ather 450S",
+      "shortName": "450S",
+      "generation": "2.9 kWh · DeepView",
+      "defaultMode": "Sport",
+      "defaultColor": "cosmic-black",
+      "chargeRateMinPerPct": 1.45,
+      "modes": { "SmartEco": 96, "Eco": 90, "Ride": 77, "Sport": 70 },
+      "colors": [
+        { "id": "cosmic-black", "name": "Cosmic Black", "exactAsset": "cosmic-black", "fallbackAsset": "cosmic-black", "dot": "#5c606a" },
+        { "id": "true-red", "name": "True Red", "exactAsset": "true-red", "fallbackAsset": "true-red", "dot": "#d9342c" },
+        { "id": "still-white", "name": "Still White", "exactAsset": "still-white", "fallbackAsset": "still-white", "dot": "#e6e9ef" },
+        { "id": "stealth-blue", "name": "Stealth Blue", "exactAsset": null, "fallbackAsset": "cosmic-black", "dot": "#49698f" },
+        { "id": "hyper-sand", "name": "Hyper Sand", "exactAsset": null, "fallbackAsset": "cosmic-black", "dot": "#bfa68a" }
+      ]
+    },
+    "450-apex": {
+      "name": "450 Apex",
+      "shortName": "Apex",
+      "generation": "3.7 kWh · Flagship",
+      "defaultMode": "Warp+",
+      "defaultColor": "indium-blue",
+      "chargeRateMinPerPct": 1.5,
+      "modes": { "SmartEco": 110, "Eco": 105, "Ride": 90, "Sport": 85, "Warp+": 75 },
+      "colors": [
+        { "id": "indium-blue", "name": "Indium Blue", "exactAsset": "450-apex-indium-blue", "fallbackAsset": "450-apex-indium-blue", "dot": "#ff6b2b" }
+      ]
+    },
+    "rizta": {
+      "name": "Ather Rizta Z",
+      "shortName": "Rizta",
+      "generation": "3.7 kWh · Family",
+      "defaultMode": "SmartEco",
+      "defaultColor": "pangong-blue-duo",
+      "chargeRateMinPerPct": 1.6,
+      "modes": { "SmartEco": 125, "Zip": 100 },
+      "colors": [
+        { "id": "pangong-blue-duo", "name": "Pangong Blue Duo", "exactAsset": "rizta-pangong-blue-duo", "fallbackAsset": "rizta-pangong-blue-duo", "dot": "#4e92ab" },
+        { "id": "pangong-blue", "name": "Pangong Blue", "exactAsset": null, "fallbackAsset": "rizta-pangong-blue-duo", "dot": "#3a7f99" },
+        { "id": "siachen-white", "name": "Siachen White", "exactAsset": null, "fallbackAsset": "rizta-pangong-blue-duo", "dot": "#eaedf2" },
+        { "id": "deccan-grey", "name": "Deccan Grey", "exactAsset": null, "fallbackAsset": "rizta-pangong-blue-duo", "dot": "#7d828c" },
+        { "id": "deccan-grey-duo", "name": "Deccan Grey Duo", "exactAsset": null, "fallbackAsset": "rizta-pangong-blue-duo", "dot": "#90959e" },
+        { "id": "terracotta-red", "name": "Terracotta Red", "exactAsset": null, "fallbackAsset": "rizta-pangong-blue-duo", "dot": "#b84e3f" },
+        { "id": "terracotta-red-duo", "name": "Terracotta Red Duo", "exactAsset": null, "fallbackAsset": "rizta-pangong-blue-duo", "dot": "#c25646" },
+        { "id": "alphonso-yellow-duo", "name": "Alphonso Yellow Duo", "exactAsset": null, "fallbackAsset": "rizta-pangong-blue-duo", "dot": "#d9b13a" },
+        { "id": "cardamom-green-duo", "name": "Cardamom Green Duo", "exactAsset": null, "fallbackAsset": "rizta-pangong-blue-duo", "dot": "#87a88e" }
+      ]
+    },
+    "konarc": {
+      "name": "Ather Konarc",
+      "shortName": "Konarc",
+      "generation": "3.5 kWh · EL Platform",
+      "defaultMode": "Eco",
+      "defaultColor": "lumen-copper",
+      "chargeRateMinPerPct": 1.25,
+      "modes": { "Eco": 130, "Normal": 112, "Sport": 96 },
+      "colors": [
+        { "id": "lumen-copper", "name": "Lumen Copper", "exactAsset": "konarc-lumen-copper", "fallbackAsset": "konarc-lumen-copper", "dot": "#c88d6e" },
+        { "id": "celestial-gold", "name": "Celestial Gold", "exactAsset": null, "fallbackAsset": "konarc-lumen-copper", "dot": "#c9aa6b" },
+        { "id": "quartz-white", "name": "Quartz White", "exactAsset": null, "fallbackAsset": "konarc-lumen-copper", "dot": "#e8eaee" },
+        { "id": "majestic-grey", "name": "Majestic Grey", "exactAsset": null, "fallbackAsset": "konarc-lumen-copper", "dot": "#787d86" }
+      ]
+    }
+  }
+}

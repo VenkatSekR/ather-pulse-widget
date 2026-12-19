@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ather Widget" />
+  <title>AtherPulse — Interactive iOS & Android Widget Concept</title>
+  <style>
+    :root {
+      --bg-canvas: #06070a;
+      --surface-panel: rgba(18, 19, 24, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      /* Exact studio background sampled from extracted Ather renders */
+      --widget-top: #15161a;
+      --widget-bot: #16171b;
+      --widget-border: rgba(255, 255, 255, 0.1);
+
+      --text-primary: #f5f5f7;
+      --text-secondary: rgba(235, 235, 245, 0.62);
+      --text-tertiary: rgba(235, 235, 245, 0.42);
+
+      --green: #2fd673;
+      --amber: #f5a623;
+      --red: #ff453a;
+      --orange: #ff6b2b;
+      --battery-color: var(--green);
+
+      --accent-glow: rgba(140, 152, 175, 0.14);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(60rem 40rem at 28% 18%, rgba(47, 214, 115, 0.055), transparent 65%),
+        radial-gradient(50rem 36rem at 78% 72%, var(--accent-glow), transparent 65%),
+        linear-gradient(180deg, #07080c 0%, #050507 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 22px;
+      transition: background 0.65s var(--ease-out);
+    }
+
+    .studio {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: auto minmax(340px, 448px);
+      gap: 44px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= iPhone 16 Pro Hardware Frame ================= */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .iphone {
+      position: relative;
+      width: 392px;
+      height: 806px;
+      border-radius: 58px;
+      padding: 13px;
+      background: linear-gradient(145deg, #3c3e45 0%, #1d1e22 30%, #2a2c32 68%, #15161a 100%);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+        0 2px 6px rgba(255, 255, 255, 0.08) inset,
+        0 40px 90px rgba(0, 0, 0, 0.72),
+        0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .iphone::before,
+    .iphone::after {
+      content: "";
+      position: absolute;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #4b4e57, #1c1d21);
+    }
+    .iphone::before {
+      left: -3px;
+      top: 175px;
+      height: 56px;
+      box-shadow: 0 74px 0 #26282e, 0 -46px 0 -0.2px #2a2c32;
+    }
+    .iphone::after {
+      right: -3px;
+      top: 215px;
+      height: 88px;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 46px;
+      overflow: hidden;
+      background:
+        radial-gradient(130% 70% at 50% -10%, rgba(70, 92, 128, 0.28), transparent 55%),
+        radial-gradient(90% 55% at 18% 85%, rgba(47, 214, 115, 0.08), transparent 58%),
+        radial-gradient(90% 55% at 86% 62%, var(--accent-glow), transparent 60%),
+        linear-gradient(180deg, #0b0d14 0%, #090b10 46%, #0d1017 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 18px 18px;
+      transition: background 0.7s var(--ease-out);
+    }
+
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 0);
+      background-size: 22px 22px;
+      opacity: 0.35;
+    }
+
+    /* Status bar + Dynamic Island */
+    .status-bar {
+      position: relative;
+      z-index: 5;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.92;
+    }
+
+    .island {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      height: 32px;
+      width: 112px;
+      background: #000;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+      transition: width 0.55s var(--ease-spring), height 0.45s var(--ease-spring), box-shadow 0.4s var(--ease-out);
+    }
+
+    .island.charging {
+      width: 186px;
+      height: 34px;
+      box-shadow: 0 0 0 1px rgba(47, 214, 115, 0.28), 0 0 22px rgba(47, 214, 115, 0.16);
+    }
+
+    .island-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.25s var(--ease-out), transform 0.35s var(--ease-out);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .island.charging .island-content {
+      opacity: 1;
+      transform: scale(1);
+      transition-delay: 0.12s;
+    }
+
+    .island-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--green);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.9s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .home-area {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-top: 22px;
+      gap: 18px;
+    }
+
+    .widget-slot {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* ================= ATHERPULSE WIDGET ================= */
+    .widget-card {
+      position: relative;
+      border-radius: 26px;
+      background: linear-gradient(180deg, var(--widget-top) 0%, var(--widget-bot) 100%);
+      border: 1px solid var(--widget-border);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.5),
+        0 1px 0 rgba(255, 255, 255, 0.06) inset;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      will-change: width, height, transform, box-shadow;
+      transition:
+        width 0.55s var(--ease-spring),
+        height 0.55s var(--ease-spring),
+        padding 0.45s var(--ease-out),
+        border-color 0.45s var(--ease-out),
+        box-shadow 0.55s var(--ease-out),
+        transform 0.28s var(--ease-out);
+    }
+
+    .widget-card.state-charging {
+      border-color: rgba(47, 214, 115, 0.34);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.55),
+        0 0 28px rgba(47, 214, 115, 0.14),
+        0 0 0 0.5px rgba(47, 214, 115, 0.22) inset,
+        0 1px 0 rgba(255, 255, 255, 0.08) inset;
+    }
+
+    .widget-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0%, transparent 32%, transparent 72%, rgba(255, 255, 255, 0.02) 100%);
+      opacity: 0.7;
+    }
+
+    .widget-card[data-size="small"] {
+      width: 162px;
+      height: 162px;
+      padding: 12px 13px 8px;
+      gap: 4px;
+    }
+    .widget-card[data-size="medium"] {
+      width: 330px;
+      height: 162px;
+      padding: 14px 15px 8px;
+      gap: 6px;
+    }
+    .widget-card[data-size="large"] {
+      width: 330px;
+      height: 342px;
+      padding: 16px 18px 14px;
+      gap: 8px;
+    }
+
+    .w-header {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .widget-card[data-size="medium"] .w-header {
+      display: none;
+    }
+
+    .w-header-inline {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .widget-card[data-size="medium"] .w-header-inline {
+      display: flex;
+    }
+    .widget-card:not([data-size="medium"]) .w-header-inline {
+      display: none !important;
+    }
+
+    .w-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .w-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .widget-card[data-size="small"] .w-title { font-size: 14px; }
+    .widget-card[data-size="medium"] .w-title { font-size: 15.5px; }
+    .widget-card[data-size="large"] .w-title { font-size: 18px; }
+
+    .w-subtitle {
+      margin-top: 2px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.35s var(--ease-out);
+    }
+
+    .widget-card.state-charging .w-subtitle { color: var(--green); }
+
+    .color-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #5c606a;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+      transition: background 0.35s var(--ease-out);
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: rgba(245, 245, 247, 0.9);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.3s var(--ease-out);
+    }
+
+    .mode-pill .mode-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 7px rgba(47, 214, 115, 0.75);
+      transition: background 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+    }
+
+    .widget-card[data-size="small"] .mode-pill { display: none; }
+
+    .w-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .widget-card[data-size="small"] .w-body {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    /* Strict 2-column grid on Medium so scooter can NEVER overlap text, pill, or buttons */
+    .widget-card[data-size="medium"] .w-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 128px;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+    }
+
+    .widget-card[data-size="large"] .w-body {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .w-metrics {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .widget-card[data-size="medium"] .w-metrics {
+      justify-content: center;
+      height: 100%;
+      gap: 2px;
+    }
+
+    .widget-card[data-size="small"] .w-metrics {
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .widget-card[data-size="large"] .w-metrics {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .w-pct {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .widget-card[data-size="small"] .w-pct { font-size: 20px; }
+    .widget-card[data-size="medium"] .w-pct { font-size: 30px; margin-top: 5px; }
+    .widget-card[data-size="large"] .w-pct { font-size: 32px; }
+
+    .w-bat-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .widget-card[data-size="large"] .w-bat-row { flex: 1; }
+
+    .bat-track {
+      position: relative;
+      width: 60px;
+      height: 8.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .widget-card[data-size="small"] .bat-track { width: 52px; height: 6px; }
+    .widget-card[data-size="large"] .bat-track {
+      width: 100%;
+      flex: 1;
+      height: 8.5px;
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .bat-fill {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--battery-color);
+      transform-origin: left center;
+      transform: scaleX(0.84);
+      transition: transform 0.65s var(--ease-out), background 0.45s var(--ease-out);
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(47, 214, 115, 0.28);
+    }
+
+    .widget-card.state-charging .bat-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+      animation: sheen 1.7s var(--ease-out) infinite;
+    }
+
+    @keyframes sheen {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(130%); }
+    }
+
+    .w-range {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .widget-card[data-size="small"] .w-range { font-size: 10.5px; }
+
+    /* True transparent scooter stage — zero box seams on Dark OR Light mode! */
+    .scooter-stage {
+      position: relative;
+      pointer-events: none;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.45s var(--ease-spring), height 0.45s var(--ease-spring);
+    }
+
+    .widget-card[data-size="medium"] .scooter-stage {
+      width: 128px;
+      height: 102px;
+      justify-self: end;
+      align-self: center;
+    }
+
+    .widget-card[data-size="small"] .scooter-stage {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      max-height: 62px;
+      align-self: flex-end;
+      justify-content: flex-end;
+    }
+
+    .widget-card[data-size="large"] .scooter-stage {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      max-height: 172px;
+      align-self: center;
+      margin: 2px auto;
+    }
+
+    .scooter-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      opacity: 0;
+      transform: scale(0.96) translateY(3px);
+      transition: opacity 0.4s var(--ease-out), transform 0.52s var(--ease-spring), filter 0.35s var(--ease-out);
+      will-change: opacity, transform, filter;
+      user-select: none;
+    }
+
+    .widget-card[data-size="small"] .scooter-stage img {
+      object-position: right bottom;
+    }
+
+    .scooter-stage img.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .charge-floor-glow {
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      width: 70%;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(47, 214, 115, 0.42) 0%, transparent 72%);
+      transform: translateX(-50%) scaleX(0.6);
+      opacity: 0;
+      transition: opacity 0.5s var(--ease-out), transform 0.55s var(--ease-out);
+      z-index: 1;
+    }
+
+    .widget-card.state-charging .charge-floor-glow {
+      opacity: 0.72;
+      transform: translateX(-50%) scaleX(1);
+    }
+
+    .w-telemetry {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+      z-index: 3;
+    }
+
+    .widget-card[data-size="large"] .w-telemetry {
+      display: flex;
+      margin-bottom: 8px;
+    }
+
+    .w-actions {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.045);
+    }
+
+    .widget-card[data-size="small"] .w-actions { display: none; }
+    .widget-card[data-size="large"] .w-actions {
+      border-top: none;
+      padding-top: 0;
+      gap: 8px;
+    }
+
+    .w-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(235, 235, 245, 0.72);
+      height: 30px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease-spring), background 0.22s var(--ease-out), color 0.22s var(--ease-out), border-color 0.22s var(--ease-out);
+    }
+
+    .widget-card[data-size="large"] .w-btn {
+      height: 48px;
+      background: rgba(255, 255, 255, 0.045);
+      border-color: rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+    }
+
+    .w-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+    .w-btn:active { transform: scale(0.9); }
+    .w-btn.active {
+      color: var(--green);
+      background: rgba(47, 214, 115, 0.12);
+      border-color: rgba(47, 214, 115, 0.26);
+    }
+
+    .w-btn svg {
+      width: 16.5px;
+      height: 16.5px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .w-btn span {
+      display: none;
+      font-size: 10px;
+      font-weight: 500;
+    }
+    .widget-card[data-size="large"] .w-btn span { display: block; }
+
+    .widget-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: -11px;
+    }
+
+    /* Placeholder App Grid & Dock */
+    /* Light Mode widget surface override */
+    .screen.light-mode {
+      background:
+        radial-gradient(130% 70% at 50% -10%, rgba(168, 198, 240, 0.55), transparent 55%),
+        radial-gradient(90% 55% at 18% 85%, rgba(47, 214, 115, 0.16), transparent 58%),
+        linear-gradient(180deg, #eef1f6 0%, #e4e8f0 50%, #edf0f5 100%);
+      color: #111318;
+    }
+    .screen.light-mode .status-bar { color: #111318; }
+    .screen.light-mode .widget-label,
+    .screen.light-mode .app-name { color: rgba(17, 19, 24, 0.78); }
+    .screen.light-mode .dock {
+      background: rgba(255, 255, 255, 0.58);
+      border-color: rgba(0, 0, 0, 0.08);
+    }
+    .screen.light-mode .dock-item {
+      background: rgba(17, 19, 24, 0.07);
+      color: rgba(17, 19, 24, 0.72);
+    }
+    .screen.light-mode .home-indicator { background: rgba(17, 19, 24, 0.28); }
+    /* Light mode widget surface: pure crisp white card so white-studio renders blend seamlessly via multiply! */
+    .screen.light-mode .widget-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f7f8fb 100%);
+      border-color: rgba(0, 0, 0, 0.08);
+      box-shadow: 0 16px 36px rgba(17, 19, 24, 0.12), 0 1px 0 rgba(255, 255, 255, 0.95) inset;
+    }
+    .screen.light-mode .w-title,
+    .screen.light-mode .w-pct { color: #111318; }
+    .screen.light-mode .w-subtitle,
+    .screen.light-mode .w-range { color: rgba(45, 50, 62, 0.72); }
+    .screen.light-mode .w-telemetry { color: rgba(45, 50, 62, 0.58); }
+    .screen.light-mode .mode-pill {
+      background: rgba(0, 0, 0, 0.05);
+      border-color: rgba(0, 0, 0, 0.09);
+      color: #1c2028;
+    }
+    .screen.light-mode .bat-track { background: rgba(0, 0, 0, 0.12); }
+    .screen.light-mode .w-btn { color: rgba(28, 32, 40, 0.72); }
+    .screen.light-mode .w-btn:hover { color: #111318; background: rgba(0, 0, 0, 0.06); }
+    .screen.light-mode .w-actions { border-top-color: rgba(0, 0, 0, 0.07); }
+    .screen.light-mode .scooter-stage {
+      background: transparent;
+      filter: none;
+    }
+    .screen.light-mode .scooter-stage img.has-light-multiply {
+      mix-blend-mode: multiply;
+      filter: none !important;
+    }
+    .screen.light-mode .scooter-stage img:not(.has-light-multiply) {
+      filter: drop-shadow(0 5px 10px rgba(17, 19, 24, 0.14));
+    }
+
+    /* Android Pixel frame morph */
+    .iphone.android {
+      border-radius: 42px;
+      padding: 11px;
+      background: linear-gradient(145deg, #2d3036 0%, #17181c 40%, #24272d 100%);
+    }
+    .iphone.android .screen {
+      border-radius: 32px;
+    }
+    .iphone.android .island {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      padding: 0;
+      box-shadow: 0 0 0 2px #14151a;
+    }
+    .iphone.android .island .island-content { display: none; }
+    .iphone.android .widget-card { border-radius: 22px; }
+    .iphone.android .home-indicator { width: 102px; height: 4px; }
+
+    /* Showcase extras: compact Lock Screen Circular SoC ring + Small companion */
+    .showcase-row {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 330px;
+      margin: 0 auto;
+    }
+    .showcase-row.visible { display: flex; }
+
+    .mini-companion {
+      width: 158px;
+      height: 106px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, var(--widget-top) 0%, var(--widget-bot) 100%);
+      border: 1px solid var(--widget-border);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+    .screen.light-mode .mini-companion {
+      background: linear-gradient(180deg, #f4f6f9 0%, #e9edf3 100%);
+      border-color: rgba(0, 0, 0, 0.09);
+      color: #111318;
+    }
+    .mini-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .mini-val {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .mini-sub {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .screen.light-mode .mini-sub { color: rgba(45, 50, 62, 0.7); }
+
+    .lock-ring-card {
+      width: 158px;
+      height: 106px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 10px;
+    }
+    .screen.light-mode .lock-ring-card {
+      background: rgba(17, 19, 24, 0.07);
+      border-color: rgba(17, 19, 24, 0.12);
+    }
+    .ring-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ring-meta strong { font-size: 11px; font-weight: 600; }
+    .ring-meta span { font-size: 10px; opacity: 0.65; }
+
+    /* Dual platform status pill */
+    .platform-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Status freshness dot */
+    .color-dot.stale {
+      background: #f5a623 !important;
+      box-shadow: 0 0 8px rgba(245, 166, 35, 0.75) !important;
+    }
+    .w-subtitle.stale { color: #f5a623 !important; }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px 18px;
+      padding: 6px 8px 0;
+      margin-top: auto;
+      opacity: 0.72;
+    }
+    .app-icon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .app-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.16) inset;
+    }
+    .app-name { font-size: 10.5px; color: rgba(255, 255, 255, 0.72); }
+    .app-icon.ather {
+      background: linear-gradient(155deg, #1b1e23 0%, #0d0f12 100%);
+      border: 1px solid rgba(47, 214, 115, 0.28);
+      color: var(--green);
+      font-weight: 800;
+      font-size: 22px;
+    }
+    .app-icon.maps { background: linear-gradient(145deg, #27374d, #17212f); color: #6bc5ff; }
+    .app-icon.script { background: linear-gradient(145deg, #2b2640, #1a162b); color: #c6b2ff; }
+    .app-icon.shortcuts { background: linear-gradient(145deg, #2a3444, #1c1f2e); color: #ff7ab8; }
+
+    .dock {
+      position: relative;
+      z-index: 3;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .dock-item {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.09);
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .phone-toast {
+      position: absolute;
+      left: 50%;
+      top: 64px;
+      transform: translate(-50%, -14px) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(28, 30, 36, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.28s var(--ease-out), transform 0.4s var(--ease-spring);
+    }
+    .phone-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+    .home-indicator {
+      width: 128px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.34);
+      margin: 12px auto 0;
+      z-index: 5;
+    }
+
+    /* ================= Controls Panel ================= */
+    .controls {
+      background: var(--surface-panel);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .controls-head h1 {
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+
+    .controls-head p {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .sample-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(47, 214, 115, 0.1);
+      border: 1px solid rgba(47, 214, 115, 0.24);
+      color: var(--green);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .group-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+    }
+
+    .group-label span.val {
+      color: var(--text-primary);
+      text-transform: none;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+    }
+
+    .render-tag {
+      font-size: 10px;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      margin-left: 6px;
+      font-weight: 500;
+    }
+    .render-tag.exact {
+      background: rgba(47, 214, 115, 0.12);
+      border-color: rgba(47, 214, 115, 0.26);
+      color: var(--green);
+    }
+
+    /* Model Selector Grid */
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .model-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      padding: 8px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.22s var(--ease-out);
+      text-align: left;
+    }
+    .model-btn:hover { background: rgba(255, 255, 255, 0.07); color: var(--text-primary); }
+    .model-btn.active {
+      border-color: rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+    .model-btn strong { font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+    .model-btn small { font-size: 9.5px; color: var(--text-tertiary); }
+
+    /* Dynamic Color Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      max-height: 162px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .swatch-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-out);
+      text-align: left;
+    }
+    .swatch-btn:hover { background: rgba(255, 255, 255, 0.07); color: var(--text-primary); }
+    .swatch-btn.active {
+      border-color: rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.095);
+      color: var(--text-primary);
+    }
+
+    .swatch-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.26), 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Segmented Controls */
+    .segmented {
+      position: relative;
+      display: grid;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.38s var(--ease-spring), width 0.38s var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6.5px 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.22s var(--ease-out);
+      white-space: nowrap;
+    }
+    .seg-btn.active { color: #fff; font-weight: 600; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #f5f5f7;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      transition: transform 0.18s var(--ease-spring);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      cursor: pointer;
+      transition: background 0.28s var(--ease-out);
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.35s var(--ease-spring);
+    }
+    .switch[aria-checked="true"] { background: var(--green); }
+    .switch[aria-checked="true"]::after { transform: translateX(18px); }
+
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 2px;
+    }
+    .cta {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 10.5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.2s var(--ease-spring), background 0.2s var(--ease-out);
+    }
+    .cta:active { transform: scale(0.96); }
+    .cta-primary { background: #f5f5f7; color: #0b0c10; border-color: #f5f5f7; }
+    .cta-primary:hover { background: #fff; }
+    .cta-secondary { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+    .cta-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+
+    .hint { font-size: 11.5px; color: var(--text-tertiary); text-align: center; }
+
+    @media (max-width: 900px) {
+      .studio { grid-template-columns: 1fr; gap: 28px; }
+      .controls { max-height: none; }
+      .iphone { width: 356px; height: 742px; border-radius: 52px; }
+      .screen { border-radius: 40px; padding: 14px 12px 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="studio">
+    <!-- iPhone Preview -->
+    <section class="phone-stage" aria-label="iPhone Home Screen Preview">
+      <div class="iphone">
+        <div class="screen">
+          <div class="status-bar">
+            <span id="liveClock">1:56</span>
+            <div class="island" id="dynamicIsland">
+              <div class="island-content">
+                <span class="island-left">
+                  <span class="pulse-dot"></span>
+                  <span id="islandPct">84%</span>
+                </span>
+                <span id="islandEta">28 min</span>
+              </div>
+            </div>
+            <div class="status-icons" aria-hidden="true">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+                <rect x="0" y="7" width="3" height="4" rx="0.8"/>
+                <rect x="4.3" y="5" width="3" height="6" rx="0.8"/>
+                <rect x="8.6" y="2.5" width="3" height="8.5" rx="0.8"/>
+                <rect x="12.9" y="0" width="3" height="11" rx="0.8"/>
+              </svg>
+              <svg width="22" height="11" viewBox="0 0 24 12" fill="none">
+                <rect x="1" y="1" width="19" height="10" rx="2.5" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+                <rect x="2.8" y="2.8" width="14" height="6.4" rx="1.4" fill="currentColor"/>
+                <path d="M21.5 4.2v3.6c.9-.3 1.4-1 1.4-1.8s-.5-1.5-1.4-1.8Z" fill="currentColor" fill-opacity="0.5"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="phone-toast" id="phoneToast" role="status" aria-live="polite">
+            <span class="pulse-dot"></span>
+            <span id="toastText">Ready</span>
+          </div>
+
+          <div class="home-area">
+            <div class="widget-slot">
+              <article class="widget-card" id="widgetCard" data-size="medium" aria-label="Ather vehicle widget">
+                <div class="w-header">
+                  <div class="w-title-wrap">
+                    <div class="w-title" id="wTitle">Ather 450X</div>
+                    <div class="w-subtitle">
+                      <span class="color-dot" id="colorDot"></span>
+                      <span id="wSubtitle">Parked · Home</span>
+                    </div>
+                  </div>
+                  <div class="mode-pill">
+                    <span class="mode-dot" id="modeDot"></span>
+                    <span id="modeLabel">Warp</span>
+                  </div>
+                </div>
+
+                <div class="w-body">
+                  <div class="w-metrics">
+                    <div class="w-header-inline">
+                      <div class="w-title" id="wTitleInline">Ather 450X</div>
+                      <div class="mode-pill">
+                        <span class="mode-dot" id="modeDotInline"></span>
+                        <span id="modeLabelInline">Warp</span>
+                      </div>
+                    </div>
+                    <div class="w-subtitle w-header-inline" id="wSubtitleInlineWrap">
+                      <span class="color-dot" id="colorDotInline"></span>
+                      <span id="wSubtitleInline">Home · 2m ago</span>
+                    </div>
+                    <div class="w-pct" id="wPct">84%</div>
+                    <div class="w-bat-row">
+                      <div class="bat-track">
+                        <div class="bat-fill" id="batFill"></div>
+                      </div>
+                      <div class="w-range" id="wRange">63 km</div>
+                    </div>
+                  </div>
+
+                  <div class="scooter-stage" id="scooterStage">
+                    <img src="assets/cosmic-black-dark.png?v=3" data-dark-src="assets/cosmic-black-dark.png?v=3" data-light-src="assets/cosmic-black-light.png?v=3" data-asset="cosmic-black" class="active has-light-multiply" alt="Ather 450X Cosmic Black" />
+                    <img src="assets/true-red-dark.png?v=3" data-dark-src="assets/true-red-dark.png?v=3" data-light-src="assets/true-red-light.png?v=3" data-asset="true-red" class="has-light-multiply" alt="Ather 450X True Red" />
+                    <img src="assets/salt-green-dark.png?v=3" data-dark-src="assets/salt-green-dark.png?v=3" data-light-src="assets/salt-green.png?v=3" data-asset="salt-green" alt="Ather 450X Salt Green" />
+                    <img src="assets/still-white-dark.png?v=3" data-dark-src="assets/still-white-dark.png?v=3" data-light-src="assets/still-white.png?v=3" data-asset="still-white" alt="Ather 450X Still White" />
+                    <img src="assets/450-apex-indium-blue-dark.png?v=3" data-dark-src="assets/450-apex-indium-blue-dark.png?v=3" data-light-src="assets/450-apex-indium-blue.png?v=3" data-asset="450-apex-indium-blue" alt="Ather 450 Apex Indium Blue" />
+                    <img src="assets/rizta-pangong-blue-duo-dark.png?v=3" data-dark-src="assets/rizta-pangong-blue-duo-dark.png?v=3" data-light-src="assets/rizta-pangong-blue-duo-light.png?v=3" data-asset="rizta-pangong-blue-duo" class="has-light-multiply" alt="Ather Rizta Z Pangong Blue Duo" />
+                    <img src="assets/konarc-lumen-copper-dark.png?v=3" data-dark-src="assets/konarc-lumen-copper-dark.png?v=3" data-light-src="assets/konarc-lumen-copper.png?v=3" data-asset="konarc-lumen-copper" alt="Ather Konarc Lumen Copper" />
+                    <div class="charge-floor-glow"></div>
+                  </div>
+                </div>
+
+                <div class="w-telemetry">
+                  <span id="wSpec">3.7 kWh · Gen 3.1</span>
+                  <span id="wOdo">Odo: 4,820 km</span>
+                  <span id="wLastRide">Last: 14 km</span>
+                </div>
+
+                <div class="w-actions">
+                  <button class="w-btn" data-action="locksafe" aria-label="LockSafe security">
+                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9.5 12 1.8 1.8 3.6-3.6"></path></svg>
+                    <span>LockSafe</span>
+                  </button>
+                  <button class="w-btn" data-action="find" aria-label="Find scooter">
+                    <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21z"></path><circle cx="12" cy="10.5" r="2.3"></circle></svg>
+                    <span>Find</span>
+                  </button>
+                  <button class="w-btn" data-action="charge" aria-label="Charging status">
+                    <svg viewBox="0 0 24 24"><path d="M13 2L4.5 13H11l-1 9L19.5 11H13l1-9z"></path></svg>
+                    <span>Charge</span>
+                  </button>
+                  <button class="w-btn" data-action="sync" aria-label="Refresh cached data">
+                    <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+                    <span>Sync</span>
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <div class="widget-label" id="widgetIconLabel">Ather 450X</div>
+
+            <div class="showcase-row" id="showcaseRow">
+              <div class="mini-companion">
+                <div class="mini-top">
+                  <span id="miniModel">450X</span>
+                  <span class="color-dot" id="miniDot"></span>
+                </div>
+                <div class="mini-val" id="miniPct">84%</div>
+                <div class="mini-sub" id="miniRange">63 km · 2m ago</div>
+              </div>
+              <div class="lock-ring-card" title="iOS Lock Screen Circular Widget Concept">
+                <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="5" />
+                  <circle id="lockRingArc" cx="28" cy="28" r="22" fill="none" stroke="#2fd673" stroke-width="5"
+                    stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="22.1"
+                    transform="rotate(-90 28 28)" style="transition: stroke-dashoffset 0.55s var(--ease-out), stroke 0.4s;" />
+                  <text id="lockRingText" x="28" y="32" text-anchor="middle" fill="currentColor"
+                    font-size="13" font-weight="700" font-family="-apple-system, sans-serif">84</text>
+                </svg>
+                <div class="ring-meta">
+                  <strong>Lock Ring</strong>
+                  <span id="ringSub">Circular</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="app-grid" aria-hidden="true">
+              <div class="app-icon-wrap"><div class="app-icon ather">A</div><span class="app-name">Ather</span></div>
+              <div class="app-icon-wrap"><div class="app-icon maps"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></div><span class="app-name">Maps</span></div>
+              <div class="app-icon-wrap"><div class="app-icon script"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="8 9 5 12 8 15"/><polyline points="16 9 19 12 16 15"/><line x1="13" y1="6" x2="11" y2="18"/></svg></div><span class="app-name">Scriptable</span></div>
+              <div class="app-icon-wrap"><div class="app-icon shortcuts"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 6-8 6-8-6 8-6z"/><path d="M4 15l8 6 8-6"/></svg></div><span class="app-name">Shortcuts</span></div>
+            </div>
+          </div>
+
+          <div class="dock" aria-hidden="true">
+            <div class="dock-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L9.1 11a16 16 0 0 0 3.9 3.9l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></div>
+            <div class="dock-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
+            <div class="dock-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <div class="dock-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="hint">Full Ather product line · sample data only · zero credentials required</div>
+    </section>
+
+    <!-- Controls Inspector -->
+    <aside class="controls" aria-label="Vehicle & widget configuration">
+      <div class="controls-head">
+        <span class="sample-badge"><span class="pulse-dot"></span> Full Ather Fleet · Sample Mode</span>
+        <h1>AtherPulse Widget Studio</h1>
+        <p>A personal owner-built experiment—select any Ather model and finish to preview dynamic silhouettes, modes, charging states, and range math.</p>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Vehicle Model <span class="val" id="modelMetaVal">3.7 kWh · Gen 3.1</span></div>
+        <div class="model-grid" id="modelGrid"></div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">
+          <span>Official Colourway <span class="render-tag exact" id="renderTypeTag">Studio Render</span></span>
+          <span class="val" id="colorNameVal">Cosmic Black</span>
+        </div>
+        <div class="swatch-grid" id="colorSwatches"></div>
+      </div>
+
+      <div class="platform-pair">
+        <div class="group">
+          <div class="group-label">Platform</div>
+          <div class="segmented" id="platformSeg" style="grid-template-columns: repeat(2, 1fr);">
+            <div class="seg-thumb"></div>
+            <button class="seg-btn active" data-platform="ios">iPhone</button>
+            <button class="seg-btn" data-platform="android">Android</button>
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-label">Appearance</div>
+          <div class="segmented" id="themeSeg" style="grid-template-columns: repeat(2, 1fr);">
+            <div class="seg-thumb"></div>
+            <button class="seg-btn active" data-theme="dark">Dark</button>
+            <button class="seg-btn" data-theme="light">Light</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Widget Size</div>
+        <div class="segmented" id="sizeSeg" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="seg-thumb"></div>
+          <button class="seg-btn" data-size="small">Small</button>
+          <button class="seg-btn active" data-size="medium">Medium</button>
+          <button class="seg-btn" data-size="large">Large</button>
+          <button class="seg-btn" data-size="showcase">Bundle</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Vehicle State</div>
+        <div class="segmented" id="stateSeg" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="seg-thumb"></div>
+          <button class="seg-btn active" data-state="parked">Parked</button>
+          <button class="seg-btn" data-state="charging">Charging</button>
+          <button class="seg-btn" data-state="riding">Riding</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Ride Mode</div>
+        <div class="segmented" id="modeSeg"></div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Battery Level <span class="val" id="sliderVal">84%</span></div>
+        <input type="range" id="batterySlider" min="4" max="100" value="84" aria-label="Battery percentage" />
+      </div>
+
+      <div class="toggle-row">
+        <span>Hide location label (privacy)</span>
+        <button class="switch" id="privacyToggle" role="switch" aria-checked="false" aria-label="Hide location label"></button>
+      </div>
+
+      <div class="toggle-row">
+        <span>Simulate stale sync (&gt; 30m amber dot)</span>
+        <button class="switch" id="staleToggle" role="switch" aria-checked="false" aria-label="Simulate stale sync"></button>
+      </div>
+
+      <div class="cta-row">
+        <button class="cta cta-primary" id="copyScriptBtn">Copy iOS Scriptable</button>
+        <button class="cta cta-secondary" id="copyKotlinBtn">Copy Android Glance</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const FLEET = {
+      "450x": {
+        name: "Ather 450X",
+        shortName: "450X",
+        gridSub: "2.9 / 3.7 kWh",
+        meta: "3.7 kWh · Gen 3.1+",
+        odo: "4,820 km",
+        lastRide: "14 km",
+        chargeRate: 1.65,
+        modes: { SmartEco: 110, Eco: 105, Ride: 90, Sport: 85, Warp: 75 },
+        defaultMode: "Warp",
+        defaultColor: "cosmic-black",
+        colors: [
+          { id: "cosmic-black", name: "Cosmic Black", asset: "cosmic-black", exact: true, filter: "contrast(1.06) brightness(1.07)", dot: "#5c606a", swatch: "linear-gradient(145deg,#3e4047,#121316)", glow: "rgba(140,152,175,0.14)" },
+          { id: "true-red", name: "True Red", asset: "true-red", exact: true, filter: "none", dot: "#d9342c", swatch: "linear-gradient(145deg,#e2352c,#8d1410)", glow: "rgba(217,52,44,0.17)" },
+          { id: "still-white", name: "Still White", asset: "still-white", exact: true, filter: "none", dot: "#e6e9ef", swatch: "linear-gradient(145deg,#f8f9fb,#cdd3dc)", glow: "rgba(225,230,240,0.13)" },
+          { id: "space-grey", name: "Space Grey", asset: "cosmic-black", exact: false, filter: "contrast(0.95) brightness(1.22) saturate(0.2)", dot: "#767b86", swatch: "linear-gradient(145deg,#666b75,#3a3d44)", glow: "rgba(130,138,155,0.14)" },
+          { id: "lunar-grey", name: "Lunar Grey", asset: "still-white", exact: false, filter: "brightness(0.84) contrast(1.04) saturate(0.1)", dot: "#b2b6be", swatch: "linear-gradient(145deg,#c9cdd5,#8e939c)", glow: "rgba(185,190,200,0.14)" },
+          { id: "stealth-blue", name: "Stealth Blue", asset: "true-red", exact: false, filter: "hue-rotate(205deg) saturate(0.68) brightness(0.82)", dot: "#49698f", swatch: "linear-gradient(145deg,#5a7fa8,#2c435e)", glow: "rgba(73,105,143,0.18)" },
+          { id: "hyper-sand", name: "Hyper Sand", asset: "true-red", exact: false, filter: "hue-rotate(36deg) saturate(0.45) brightness(1.05)", dot: "#bfa68a", swatch: "linear-gradient(145deg,#d4be9f,#9b8164)", glow: "rgba(191,166,138,0.16)" },
+          { id: "salt-green", name: "Salt Green (Legacy)", asset: "salt-green", exact: true, filter: "none", dot: "#9ec9ad", swatch: "linear-gradient(145deg,#b8dec5,#7fae8e)", glow: "rgba(158,201,173,0.16)" }
+        ]
+      },
+      "450x-overtones": {
+        name: "450X Overtones",
+        shortName: "450X",
+        gridSub: "Dual-tone series",
+        meta: "Overtones · 2025–26",
+        odo: "1,420 km",
+        lastRide: "18 km",
+        chargeRate: 1.35,
+        modes: { SmartEco: 110, Eco: 105, Ride: 90, Sport: 85, Warp: 75 },
+        defaultMode: "Warp",
+        defaultColor: "overtones-space-grey",
+        colors: [
+          { id: "overtones-space-grey", name: "Space Grey · Maroon", asset: "cosmic-black", exact: false, filter: "contrast(0.95) brightness(1.22) saturate(0.2)", dot: "#b83b54", swatch: "linear-gradient(135deg,#5c606a 55%,#a8324a 55%)", glow: "rgba(168,50,74,0.18)" },
+          { id: "overtones-lunar-grey", name: "Lunar Grey · Yellow", asset: "still-white", exact: false, filter: "brightness(0.84) contrast(1.04) saturate(0.1)", dot: "#f7c927", swatch: "linear-gradient(135deg,#aeb3bc 55%,#f2c220 55%)", glow: "rgba(242,194,32,0.16)" },
+          { id: "overtones-still-white", name: "Still White · Neon", asset: "still-white", exact: true, filter: "none", dot: "#9be82a", swatch: "linear-gradient(135deg,#f1f3f6 55%,#93e122 55%)", glow: "rgba(147,225,34,0.16)" }
+        ]
+      },
+      "450s": {
+        name: "Ather 450S",
+        shortName: "450S",
+        gridSub: "2.9 kWh · Entry",
+        meta: "2.9 kWh · DeepView",
+        odo: "3,110 km",
+        lastRide: "11 km",
+        chargeRate: 1.45,
+        modes: { SmartEco: 96, Eco: 90, Ride: 77, Sport: 70 },
+        defaultMode: "Sport",
+        defaultColor: "cosmic-black",
+        colors: [
+          { id: "cosmic-black", name: "Cosmic Black", asset: "cosmic-black", exact: true, filter: "contrast(1.06) brightness(1.07)", dot: "#5c606a", swatch: "linear-gradient(145deg,#3e4047,#121316)", glow: "rgba(140,152,175,0.14)" },
+          { id: "true-red", name: "True Red", asset: "true-red", exact: true, filter: "none", dot: "#d9342c", swatch: "linear-gradient(145deg,#e2352c,#8d1410)", glow: "rgba(217,52,44,0.17)" },
+          { id: "still-white", name: "Still White", asset: "still-white", exact: true, filter: "none", dot: "#e6e9ef", swatch: "linear-gradient(145deg,#f8f9fb,#cdd3dc)", glow: "rgba(225,230,240,0.13)" },
+          { id: "stealth-blue", name: "Stealth Blue", asset: "true-red", exact: false, filter: "hue-rotate(205deg) saturate(0.68) brightness(0.82)", dot: "#49698f", swatch: "linear-gradient(145deg,#5a7fa8,#2c435e)", glow: "rgba(73,105,143,0.18)" },
+          { id: "hyper-sand", name: "Hyper Sand", asset: "true-red", exact: false, filter: "hue-rotate(36deg) saturate(0.45) brightness(1.05)", dot: "#bfa68a", swatch: "linear-gradient(145deg,#d4be9f,#9b8164)", glow: "rgba(191,166,138,0.16)" }
+        ]
+      },
+      "450-apex": {
+        name: "450 Apex",
+        shortName: "Apex",
+        gridSub: "3.7 kWh · Warp+",
+        meta: "3.7 kWh · Flagship",
+        odo: "2,240 km",
+        lastRide: "24 km",
+        chargeRate: 1.5,
+        modes: { SmartEco: 110, Eco: 105, Ride: 90, Sport: 85, "Warp+": 75 },
+        defaultMode: "Warp+",
+        defaultColor: "indium-blue",
+        colors: [
+          { id: "indium-blue", name: "Indium Blue", asset: "450-apex-indium-blue", exact: true, filter: "none", dot: "#ff6b2b", swatch: "linear-gradient(135deg,#355fb8 58%,#ff6b2b 58%)", glow: "rgba(255,107,43,0.18)" }
+        ]
+      },
+      "rizta": {
+        name: "Ather Rizta Z",
+        shortName: "Rizta",
+        gridSub: "Family · 9 colours",
+        meta: "3.7 kWh · Family",
+        odo: "6,180 km",
+        lastRide: "9 km",
+        chargeRate: 1.6,
+        modes: { SmartEco: 125, Zip: 100 },
+        defaultMode: "SmartEco",
+        defaultColor: "pangong-blue-duo",
+        colors: [
+          { id: "pangong-blue-duo", name: "Pangong Blue Duo", asset: "rizta-pangong-blue-duo", exact: true, filter: "none", dot: "#4e92ab", swatch: "linear-gradient(135deg,#3c7d96 58%,#d0d5dd 58%)", glow: "rgba(78,146,171,0.18)" },
+          { id: "pangong-blue", name: "Pangong Blue", asset: "rizta-pangong-blue-duo", exact: false, filter: "contrast(1.04) saturate(1.06)", dot: "#3a7f99", swatch: "linear-gradient(145deg,#4f95b0,#285d72)", glow: "rgba(58,127,153,0.17)" },
+          { id: "siachen-white", name: "Siachen White", asset: "rizta-pangong-blue-duo", exact: false, filter: "saturate(0.06) brightness(1.18) contrast(1.04)", dot: "#eaedf2", swatch: "linear-gradient(145deg,#fafbfc,#cfd5df)", glow: "rgba(230,234,242,0.13)" },
+          { id: "deccan-grey", name: "Deccan Grey", asset: "rizta-pangong-blue-duo", exact: false, filter: "saturate(0.08) brightness(0.9) contrast(1.08)", dot: "#7d828c", swatch: "linear-gradient(145deg,#8f949e,#565a62)", glow: "rgba(125,130,140,0.14)" },
+          { id: "deccan-grey-duo", name: "Deccan Grey Duo", asset: "rizta-pangong-blue-duo", exact: false, filter: "saturate(0.08) brightness(0.94) contrast(1.04)", dot: "#90959e", swatch: "linear-gradient(135deg,#666b74 58%,#cfd4dc 58%)", glow: "rgba(144,149,158,0.14)" },
+          { id: "terracotta-red", name: "Terracotta Red", asset: "rizta-pangong-blue-duo", exact: false, filter: "hue-rotate(155deg) saturate(0.96) brightness(0.96)", dot: "#b84e3f", swatch: "linear-gradient(145deg,#c95f4e,#8e3529)", glow: "rgba(184,78,63,0.18)" },
+          { id: "terracotta-red-duo", name: "Terracotta Red Duo", asset: "rizta-pangong-blue-duo", exact: false, filter: "hue-rotate(155deg) saturate(0.96) brightness(0.99)", dot: "#c25646", swatch: "linear-gradient(135deg,#b84e3f 58%,#d6d9df 58%)", glow: "rgba(194,86,70,0.18)" },
+          { id: "alphonso-yellow-duo", name: "Alphonso Yellow Duo", asset: "rizta-pangong-blue-duo", exact: false, filter: "hue-rotate(-145deg) saturate(1.16) brightness(1.08)", dot: "#d9b13a", swatch: "linear-gradient(135deg,#e2bb42 58%,#d5d9df 58%)", glow: "rgba(217,177,58,0.17)" },
+          { id: "cardamom-green-duo", name: "Cardamom Green Duo", asset: "rizta-pangong-blue-duo", exact: false, filter: "hue-rotate(-78deg) saturate(0.66) brightness(1.03)", dot: "#87a88e", swatch: "linear-gradient(135deg,#8cb093 58%,#d5d9df 58%)", glow: "rgba(135,168,142,0.16)" }
+        ]
+      },
+      "konarc": {
+        name: "Ather Konarc",
+        shortName: "Konarc",
+        gridSub: "EL · 14\" wheels",
+        meta: "3.5 kWh · EL Platform",
+        odo: "910 km",
+        lastRide: "16 km",
+        chargeRate: 1.25,
+        modes: { Eco: 130, Normal: 112, Sport: 96 },
+        defaultMode: "Eco",
+        defaultColor: "lumen-copper",
+        colors: [
+          { id: "lumen-copper", name: "Lumen Copper", asset: "konarc-lumen-copper", exact: true, filter: "none", dot: "#c88d6e", swatch: "linear-gradient(145deg,#d89d7e,#946047)", glow: "rgba(200,141,110,0.19)" },
+          { id: "celestial-gold", name: "Celestial Gold", asset: "konarc-lumen-copper", exact: false, filter: "hue-rotate(24deg) saturate(1.02) brightness(1.08)", dot: "#c9aa6b", swatch: "linear-gradient(145deg,#dcc083,#9a7f46)", glow: "rgba(201,170,107,0.18)" },
+          { id: "quartz-white", name: "Quartz White", asset: "konarc-lumen-copper", exact: false, filter: "saturate(0.06) brightness(1.16) contrast(1.03)", dot: "#e8eaee", swatch: "linear-gradient(145deg,#f6f7f9,#c9ced6)", glow: "rgba(225,228,236,0.13)" },
+          { id: "majestic-grey", name: "Majestic Grey", asset: "konarc-lumen-copper", exact: false, filter: "saturate(0.08) brightness(0.86) contrast(1.08)", dot: "#787d86", swatch: "linear-gradient(145deg,#878c95,#4e5259)", glow: "rgba(120,125,134,0.14)" }
+        ]
+      }
+    };
+
+    const state = {
+      model: "450x",
+      colorId: "cosmic-black",
+      platform: "ios",
+      theme: "dark",
+      size: "medium",
+      vehicleState: "parked",
+      mode: "Warp",
+      battery: 84,
+      hideLocation: false,
+      stale: false
+    };
+
+    let displayPct = state.battery;
+    let displayRange = calcRange();
+    let animFrame = null;
+
+    const el = {
+      card: document.getElementById("widgetCard"),
+      iphone: document.querySelector(".iphone"),
+      screen: document.querySelector(".screen"),
+      showcaseRow: document.getElementById("showcaseRow"),
+      miniModel: document.getElementById("miniModel"),
+      miniDot: document.getElementById("miniDot"),
+      miniPct: document.getElementById("miniPct"),
+      miniRange: document.getElementById("miniRange"),
+      lockRingArc: document.getElementById("lockRingArc"),
+      lockRingText: document.getElementById("lockRingText"),
+      ringSub: document.getElementById("ringSub"),
+      staleToggle: document.getElementById("staleToggle"),
+      title: document.getElementById("wTitle"),
+      titleInline: document.getElementById("wTitleInline"),
+      subtitleInlineWrap: document.getElementById("wSubtitleInlineWrap"),
+      subtitleInline: document.getElementById("wSubtitleInline"),
+      colorDotInline: document.getElementById("colorDotInline"),
+      modeLabelInline: document.getElementById("modeLabelInline"),
+      modeDotInline: document.getElementById("modeDotInline"),
+      iconLabel: document.getElementById("widgetIconLabel"),
+      subtitle: document.getElementById("wSubtitle"),
+      colorDot: document.getElementById("colorDot"),
+      modeLabel: document.getElementById("modeLabel"),
+      modeDot: document.getElementById("modeDot"),
+      pct: document.getElementById("wPct"),
+      batFill: document.getElementById("batFill"),
+      range: document.getElementById("wRange"),
+      spec: document.getElementById("wSpec"),
+      odo: document.getElementById("wOdo"),
+      lastRide: document.getElementById("wLastRide"),
+      island: document.getElementById("dynamicIsland"),
+      islandPct: document.getElementById("islandPct"),
+      islandEta: document.getElementById("islandEta"),
+      toast: document.getElementById("phoneToast"),
+      toastText: document.getElementById("toastText"),
+      modelGrid: document.getElementById("modelGrid"),
+      modelMetaVal: document.getElementById("modelMetaVal"),
+      colorSwatches: document.getElementById("colorSwatches"),
+      colorNameVal: document.getElementById("colorNameVal"),
+      renderTypeTag: document.getElementById("renderTypeTag"),
+      modeSeg: document.getElementById("modeSeg"),
+      slider: document.getElementById("batterySlider"),
+      sliderVal: document.getElementById("sliderVal"),
+      privacyToggle: document.getElementById("privacyToggle"),
+      scooterImgs: [...document.querySelectorAll("#scooterStage img")],
+      liveClock: document.getElementById("liveClock")
+    };
+
+    function getModel() { return FLEET[state.model]; }
+    function getColor() {
+      const m = getModel();
+      return m.colors.find((c) => c.id === state.colorId) || m.colors[0];
+    }
+    function calcRange() {
+      const m = getModel();
+      return Math.round((state.battery / 100) * (m.modes[state.mode] || Object.values(m.modes)[0]));
+    }
+    function calcEta() {
+      return Math.max(2, Math.round((100 - state.battery) * getModel().chargeRate));
+    }
+    function batteryColor(pct) {
+      if (pct <= 12) return "#ff453a";
+      if (pct <= 25) return "#f5a623";
+      return "#2fd673";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toastText.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2000);
+    }
+
+    function animateNumbers(targetPct, targetRange) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const startPct = displayPct;
+      const startRange = displayRange;
+      const t0 = performance.now();
+      function tick(now) {
+        const p = Math.min(1, (now - t0) / 340);
+        const eased = 1 - Math.pow(1 - p, 3);
+        displayPct = startPct + (targetPct - startPct) * eased;
+        displayRange = startRange + (targetRange - startRange) * eased;
+        const pctRound = Math.round(displayPct);
+        const rngRound = Math.round(displayRange);
+        const pctText = state.vehicleState === "charging" ? `${pctRound}% ⚡` : `${pctRound}%`;
+        el.pct.textContent = pctText;
+        el.range.textContent = `${rngRound} km`;
+        el.islandPct.textContent = `${pctRound}%`;
+        if (el.miniPct) el.miniPct.textContent = pctText;
+        if (el.miniRange) el.miniRange.textContent = `${rngRound} km · ${state.stale ? "42m ago" : "2m ago"}`;
+        if (el.lockRingText) el.lockRingText.textContent = `${pctRound}`;
+        if (p < 1) animFrame = requestAnimationFrame(tick);
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    function positionThumb(container) {
+      const thumb = container.querySelector(".seg-thumb");
+      const active = container.querySelector(".seg-btn.active");
+      if (!thumb || !active) return;
+      thumb.style.width = `${active.offsetWidth}px`;
+      thumb.style.transform = `translateX(${active.offsetLeft - 3}px)`;
+    }
+
+    function buildModelButtons() {
+      el.modelGrid.innerHTML = Object.entries(FLEET).map(([id, m]) => `
+        <button class="model-btn ${id === state.model ? "active" : ""}" data-model="${id}">
+          <strong>${m.name.replace("Ather ", "")}</strong>
+          <small>${m.gridSub}</small>
+        </button>
+      `).join("");
+
+      el.modelGrid.querySelectorAll(".model-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextId = btn.dataset.model;
+          if (nextId === state.model) return;
+          state.model = nextId;
+          const m = getModel();
+          state.colorId = m.defaultColor;
+          state.mode = m.defaultMode;
+          el.modelGrid.querySelectorAll(".model-btn").forEach((b) => b.classList.toggle("active", b.dataset.model === nextId));
+          buildSwatches();
+          buildModes();
+          render();
+          showToast(`Switched to ${m.name}`);
+        });
+      });
+    }
+
+    function buildSwatches() {
+      const m = getModel();
+      el.colorSwatches.innerHTML = m.colors.map((c) => `
+        <button class="swatch-btn ${c.id === state.colorId ? "active" : ""}" data-color="${c.id}">
+          <span class="swatch-dot" style="background: ${c.swatch};"></span>
+          <span>${c.name}</span>
+        </button>
+      `).join("");
+
+      el.colorSwatches.querySelectorAll(".swatch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.colorId = btn.dataset.color;
+          el.colorSwatches.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("active", b.dataset.color === state.colorId));
+          render();
+          showToast(getColor().name);
+        });
+      });
+    }
+
+    function buildModes() {
+      const m = getModel();
+      const keys = Object.keys(m.modes);
+      el.modeSeg.style.gridTemplateColumns = `repeat(${keys.length}, 1fr)`;
+      el.modeSeg.innerHTML = `<div class="seg-thumb"></div>` + keys.map((k) => {
+        const short = k === "SmartEco" && keys.length >= 4 ? "Smart" : k;
+        return `<button class="seg-btn ${k === state.mode ? "active" : ""}" data-mode="${k}">${short}</button>`;
+      }).join("");
+
+      el.modeSeg.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.dataset.mode;
+          el.modeSeg.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
+          positionThumb(el.modeSeg);
+          render();
+        });
+      });
+      requestAnimationFrame(() => positionThumb(el.modeSeg));
+    }
+
+    function render() {
+      const m = getModel();
+      const c = getColor();
+      const eta = calcEta();
+      const batCol = batteryColor(state.battery);
+
+      document.documentElement.style.setProperty("--battery-color", batCol);
+      document.documentElement.style.setProperty("--accent-glow", c.glow);
+
+      el.iphone.classList.toggle("android", state.platform === "android");
+      el.screen.classList.toggle("light-mode", state.theme === "light");
+      const effectiveSize = state.size === "showcase" ? "medium" : state.size;
+      el.showcaseRow.classList.toggle("visible", state.size === "showcase");
+
+      el.card.dataset.size = effectiveSize;
+      el.card.classList.toggle("state-charging", state.vehicleState === "charging");
+      el.island.classList.toggle("charging", state.platform === "ios" && state.vehicleState === "charging");
+
+      el.title.textContent = effectiveSize === "small" ? m.shortName : m.name;
+      if (el.titleInline) el.titleInline.textContent = m.name;
+      el.iconLabel.textContent = m.name;
+      el.modelMetaVal.textContent = m.meta;
+      const statusDotCol = state.stale ? "#f5a623" : (state.vehicleState === "charging" ? "#2fd673" : c.dot);
+      el.colorDot.style.background = statusDotCol;
+      el.colorDot.classList.toggle("stale", state.stale);
+      if (el.colorDotInline) {
+        el.colorDotInline.style.background = statusDotCol;
+        el.colorDotInline.classList.toggle("stale", state.stale);
+      }
+      el.miniDot.style.background = state.stale ? "#f5a623" : batCol;
+      el.miniModel.textContent = m.shortName;
+      el.colorNameVal.textContent = c.name;
+      el.renderTypeTag.textContent = c.exact ? "Studio Render" : "Paint-Matched";
+      el.renderTypeTag.classList.toggle("exact", c.exact);
+
+      const ageText = state.stale ? "42m ago" : "2m ago";
+      let sub = "";
+      if (effectiveSize === "small") {
+        sub = state.vehicleState === "charging"
+          ? (state.battery >= 100 ? "Full" : "Charging")
+          : (state.stale ? ageText : (state.vehicleState === "riding" ? state.mode : "Parked"));
+      } else if (state.vehicleState === "charging") {
+        sub = state.battery >= 100 ? `Fully charged · ${ageText}` : `Charging · ${eta}m left`;
+      } else if (state.vehicleState === "riding") {
+        sub = `Active · ${state.mode} · ${ageText}`;
+      } else {
+        sub = state.hideLocation
+          ? `${state.stale ? "Stale" : "Parked"} · ${ageText}`
+          : `${state.stale ? "Stale" : "Home"} · ${ageText}`;
+      }
+      el.subtitle.textContent = sub;
+      el.subtitle.parentElement.classList.toggle("stale", state.stale);
+      if (el.subtitleInline) {
+        el.subtitleInline.textContent = sub;
+        el.subtitleInlineWrap.classList.toggle("stale", state.stale);
+      }
+
+      // Update Lock Screen circular ring arc
+      const circ = 138.23;
+      el.lockRingArc.style.strokeDashoffset = String(circ * (1 - state.battery / 100));
+      el.lockRingArc.style.stroke = state.stale ? "#f5a623" : batCol;
+      el.ringSub.textContent = state.platform === "ios" ? "Lock Screen" : "Wear / Glance";
+
+      el.modeLabel.textContent = state.mode;
+      const dotColor = state.mode === "Warp+" ? "#ff6b2b" : state.mode === "Warp" ? "#ff5c4d" : "#2fd673";
+      el.modeDot.style.background = dotColor;
+      el.modeDot.style.boxShadow = `0 0 8px ${dotColor}`;
+      if (el.modeLabelInline) el.modeLabelInline.textContent = state.mode;
+      if (el.modeDotInline) {
+        el.modeDotInline.style.background = dotColor;
+        el.modeDotInline.style.boxShadow = `0 0 8px ${dotColor}`;
+      }
+
+      el.spec.textContent = "Tyres: OK";
+      el.odo.textContent = `Odo: ${m.odo}`;
+      el.lastRide.textContent = `Last: ${m.lastRide}`;
+
+      el.batFill.style.transform = `scaleX(${Math.max(0.03, state.battery / 100)})`;
+      el.islandEta.textContent = state.battery >= 100 ? "Full" : `${eta} min`;
+      el.sliderVal.textContent = `${state.battery}%`;
+
+      animateNumbers(state.battery, calcRange());
+
+      el.scooterImgs.forEach((img) => {
+        const wantSrc = state.theme === "light" ? img.dataset.lightSrc : img.dataset.darkSrc;
+        if (wantSrc && img.getAttribute("src") !== wantSrc) {
+          img.setAttribute("src", wantSrc);
+        }
+        const isActive = img.dataset.asset === c.asset;
+        img.classList.toggle("active", isActive);
+        if (isActive) {
+          // Keep native dark-studio cosmic-black un-shifted so its #15161a backdrop stays 100% invisible
+          img.style.filter = (c.id === "cosmic-black" || c.exact) ? "none" : (c.filter || "none");
+        }
+      });
+
+      const chargeBtn = el.card.querySelector('[data-action="charge"]');
+      if (chargeBtn) chargeBtn.classList.toggle("active", state.vehicleState === "charging");
+    }
+
+    function bindSegmented(id, key) {
+      const wrap = document.getElementById(id);
+      wrap.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          wrap.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state[key] = btn.dataset[key === "vehicleState" ? "state" : key];
+          positionThumb(wrap);
+          render();
+        });
+      });
+      requestAnimationFrame(() => positionThumb(wrap));
+    }
+
+    buildModelButtons();
+    buildSwatches();
+    buildModes();
+    bindSegmented("platformSeg", "platform");
+    bindSegmented("themeSeg", "theme");
+    bindSegmented("sizeSeg", "size");
+    bindSegmented("stateSeg", "vehicleState");
+
+    el.staleToggle.addEventListener("click", () => {
+      state.stale = !state.stale;
+      el.staleToggle.setAttribute("aria-checked", String(state.stale));
+      render();
+      showToast(state.stale ? "Stale sync simulated (42m ago)" : "Live sample sync (2m ago)");
+    });
+
+    el.slider.addEventListener("input", (e) => {
+      state.battery = Number(e.target.value);
+      render();
+    });
+
+    el.privacyToggle.addEventListener("click", () => {
+      state.hideLocation = !state.hideLocation;
+      el.privacyToggle.setAttribute("aria-checked", String(state.hideLocation));
+      render();
+      showToast(state.hideLocation ? "Location hidden" : "Location visible");
+    });
+
+    el.card.querySelectorAll(".w-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.action;
+        if (act === "locksafe") {
+          showToast("Opens Ather app → LockSafe (OTP-gated)");
+        } else if (act === "find") {
+          showToast("Opens Maps to scooter GPS pin");
+        } else if (act === "charge") {
+          state.vehicleState = state.vehicleState === "charging" ? "parked" : "charging";
+          document.querySelectorAll("#stateSeg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.state === state.vehicleState));
+          positionThumb(document.getElementById("stateSeg"));
+          showToast(state.vehicleState === "charging" ? "Sample: Charging" : "Sample: Parked");
+        } else if (act === "sync") {
+          state.stale = false;
+          el.staleToggle.setAttribute("aria-checked", "false");
+          showToast(`Synced ${getModel().shortName} · just now`);
+        }
+        render();
+      });
+    });
+
+    document.getElementById("copyScriptBtn").addEventListener("click", async () => {
+      try {
+        const resp = await fetch("IOS/AtherFleetWidget.js");
+        let code = await resp.text();
+        code = code
+          .replace(/model:\s*"[^"]+"/, `model: "${state.model}"`)
+          .replace(/colorway:\s*"[^"]+"/, `colorway: "${state.colorId}"`)
+          .replace(/mode:\s*"[^"]+"/, `mode: "${state.mode}"`)
+          .replace(/hideLocation:\s*(true|false)/, `hideLocation: ${state.hideLocation}`);
+        await navigator.clipboard.writeText(code);
+        showToast(`Copied iOS (${getModel().shortName} · ${getColor().name})`);
+      } catch {
+        showToast("Open IOS/AtherFleetWidget.js");
+      }
+    });
+
+    document.getElementById("copyKotlinBtn").addEventListener("click", async () => {
+      try {
+        const resp = await fetch("android/AtherFleetWidget.kt");
+        let code = await resp.text();
+        code = code
+          .replace(/val modelKey: String = "[^"]+"/, `val modelKey: String = "${state.model}"`)
+          .replace(/val colorway: String = "[^"]+"/, `val colorway: String = "${state.colorId}"`)
+          .replace(/val mode: String = "[^"]+"/, `val mode: String = "${state.mode}"`)
+          .replace(/val hideLocation: Boolean = (true|false)/, `val hideLocation: Boolean = ${state.hideLocation}`);
+        await navigator.clipboard.writeText(code);
+        showToast(`Copied Android (${getModel().shortName} · ${getColor().name})`);
+      } catch {
+        showToast("Open android/AtherFleetWidget.kt");
+      }
+    });
+
+    el.card.addEventListener("pointermove", (e) => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const r = el.card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.card.style.transform = `perspective(900px) rotateX(${(-y * 3.8).toFixed(2)}deg) rotateY(${(x * 3.8).toFixed(2)}deg)`;
+    });
+    el.card.addEventListener("pointerleave", () => { el.card.style.transform = ""; });
+
+    function updateClock() {
+      const d = new Date();
+      el.liveClock.textContent = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    window.addEventListener("resize", () => {
+      ["platformSeg", "themeSeg", "sizeSeg", "stateSeg", "modeSeg"].forEach((id) => positionThumb(document.getElementById(id)));
+    });
+
+    render();
+  </script>
+</body>
+</html>
